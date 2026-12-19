@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>입대 전 체크</title>
+<meta name="description" content="입영일까지 준비할 일을 영역별로 정리한 체크리스트">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151714" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%233f6b4a'/%3E%3Cpath d='M28 52l15 15 30-32' stroke='white' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --text: #1d1f1c;
+    --muted: #6b6f68;
+    --line: #e6e4dd;
+    --accent: #3f6b4a;
+    --accent-soft: #e3ece4;
+    --warn: #b45f06;
+    --warn-soft: #fbeedd;
+    --danger: #b3261e;
+    --danger-soft: #fbe4e2;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151714;
+      --card: #1e211d;
+      --text: #ecede9;
+      --muted: #9a9f96;
+      --line: #2e322c;
+      --accent: #7fb08a;
+      --accent-soft: #263228;
+      --warn: #e7a35a;
+      --warn-soft: #3a2c1c;
+      --danger: #f08a82;
+      --danger-soft: #3d2120;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- D-day ---------- */
+  .hero {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 22px;
+    padding: 22px 22px 20px;
+    box-shadow: var(--shadow);
+  }
+  @media (prefers-color-scheme: dark) { .hero { background: #2c4a33; } }
+  .hero-label { margin: 0; font-size: 14px; opacity: .85; letter-spacing: .02em; }
+  .hero-dday {
+    margin: 2px 0 0;
+    font-size: clamp(56px, 18vw, 76px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-sub { margin: 6px 0 0; font-size: 15px; opacity: .9; }
+
+  /* ---------- 진행률 ---------- */
+  .progress-card {
+    margin-top: 12px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .progress-left { font-size: 15px; color: var(--muted); }
+  .progress-left strong { color: var(--text); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .progress-pct { font-size: 15px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bar {
+    margin-top: 10px;
+    height: 10px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    border-radius: inherit;
+    transition: width .35s ease;
+  }
+  .next-up { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+  .next-up b { color: var(--text); font-weight: 600; }
+
+  .toolbar { display: flex; justify-content: flex-end; margin: 14px 2px 0; }
+  .toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px; color: var(--muted); cursor: pointer; user-select: none;
+    min-height: 36px;
+  }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+
+  /* ---------- 영역 ---------- */
+  section.area {
+    margin-top: 14px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .area-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 18px 12px;
+  }
+  .area-icon {
+    flex: none;
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    font-size: 18px;
+  }
+  .area-title { margin: 0; font-size: 18px; font-weight: 700; flex: 1; }
+  .area-count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .area-count.all-done { color: var(--accent); font-weight: 700; }
+  .area-bar { height: 3px; background: var(--line); margin: 0 18px; border-radius: 999px; overflow: hidden; }
+  .area-bar > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .35s ease; }
+
+  .tip {
+    margin: 12px 18px 4px;
+    padding: 10px 12px;
+    background: var(--accent-soft);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .tip ul { margin: 4px 0 0; padding-left: 18px; }
+  .tip li { margin: 2px 0; }
+
+  ul.items { list-style: none; margin: 0; padding: 6px 0 8px; }
+  li.item { border-top: 1px solid var(--line); }
+  li.item:first-child { border-top: 0; }
+  li.item label {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 18px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  li.item label:active { background: var(--bg); }
+  li.item input {
+    flex: none;
+    appearance: none; -webkit-appearance: none;
+    width: 24px; height: 24px; margin: 1px 0 0;
+    border: 2px solid #b9bcb3;
+    border-radius: 7px;
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  li.item input::after {
+    content: "";
+    width: 6px; height: 11px;
+    border: solid #fff; border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px) scale(0);
+    transition: transform .15s;
+  }
+  li.item input:checked { background: var(--accent); border-color: var(--accent); }
+  li.item input:checked::after { transform: rotate(45deg) translate(-1px, -1px) scale(1); }
+  li.item input:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-title { display: block; font-size: 16px; font-weight: 500; }
+  .item-note { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); }
+  .due {
+    flex: none;
+    margin-top: 1px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--bg);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    line-height: 1.35;
+  }
+  .due small { display: block; font-size: 11.5px; font-weight: 500; opacity: .85; }
+  .due.soon { background: var(--warn-soft); color: var(--warn); }
+  .due.over { background: var(--danger-soft); color: var(--danger); }
+  li.item.done .item-title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+  li.item.done .item-note { opacity: .7; }
+  li.item.done .due { background: transparent; color: var(--muted); }
+  body.hide-done li.item.done { display: none; }
+  .empty { display: none; padding: 6px 18px 14px; font-size: 14px; color: var(--muted); }
+  body.hide-done section.area.complete .empty { display: block; }
+
+  footer { margin-top: 28px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+  footer p { margin: 6px 0; }
+  footer ul { margin: 6px 0; padding-left: 18px; }
+  footer a { color: inherit; }
+  .reset {
+    margin-top: 10px;
+    background: none; border: 1px solid var(--line); color: var(--muted);
+    border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer;
+    min-height: 36px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero" aria-live="polite">
+    <p class="hero-label">입영일 2027년 5월 10일 (월)</p>
+    <p class="hero-dday" id="dday">D-</p>
+    <p class="hero-sub" id="ddaySub"></p>
+  </header>
+
+  <div class="progress-card">
+    <div class="progress-head">
+      <div class="progress-left">남은 할 일 <strong id="remain">0</strong>개</div>
+      <div class="progress-pct" id="pct">0%</div>
+    </div>
+    <div class="bar" role="progressbar" aria-label="전체 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><span></span></div>
+    <p class="next-up" id="nextUp"></p>
+  </div>
+
+  <div class="toolbar">
+    <label class="toggle"><input type="checkbox" id="hideDone"> 완료한 항목 숨기기</label>
+  </div>
+
+  <div id="areas"></div>
+
+  <footer>
+    <p>체크 상태는 이 기기의 브라우저에만 저장돼요. 다른 기기와는 연동되지 않아요.</p>
+    <p>학교 규정은 학교마다 달라서 학사팀에 꼭 직접 확인하세요. 입영 안내는 바뀔 수 있으니 입영통지서와 병무청 안내를 기준으로 하세요.</p>
+    <p>참고 자료</p>
+    <ul>
+      <li><a href="https://www.mma.go.kr/gwangju/contents.do?mc=mma0000739" target="_blank" rel="noopener">병무청 입영안내 길잡이</a></li>
+      <li><a href="https://kbthink.com/savings/basics/military-savings-guide.html" target="_blank" rel="noopener">장병내일준비적금 가이드 (KB)</a></li>
+    </ul>
+    <button type="button" class="reset" id="reset">체크 모두 지우기</button>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var ENLIST = "2027-05-10";
+  var STORE_KEY = "enlist-check-v1";
+  var HIDE_KEY = "enlist-check-hide-done";
+
+  // 공개 페이지: 개인을 특정할 수 있는 정보(약 이름, 과목명, 계좌 등)는 넣지 않는다.
+  // id는 저장된 체크 상태와 연결되므로 한 번 정한 뒤 바꾸지 않는다.
+  var AREAS = [
+    {
+      id: "school", icon: "🏫", title: "학교",
+      tip: "학교 규정은 공식 자료를 아직 못 찾았어요. 아래 항목은 모두 학사팀에 직접 확인하세요.",
+      items: [
+        { id: "school-order", title: "군휴학 처리 순서 확인", note: "학기 중 입영 시 일반휴학 → 군입영 휴학 전환 순서, 필요 서류를 학사팀에 문의", due: "2027-01-31" },
+        { id: "school-window", title: "군휴학 신청 가능 기간 확인", note: "입영일 2주 전부터만 받는 학교도 있음", due: "2027-02-15" },
+        { id: "school-return-rule", title: "복학 조건과 복학 신청 기간 확인", note: "전역 후 언제까지 복학해야 하는지", due: "2027-03-31" },
+        { id: "school-dorm", title: "기숙사 퇴사 절차와 짐 보관 방법 정하기", note: "입영일까지 거주 가능한지, 퇴사 신청 시기", due: "2027-04-24" },
+        { id: "school-apply", title: "군휴학 신청", note: "입영통지서 사본으로 신청", due: "2027-04-26" }
+      ]
+    },
+    {
+      id: "enlist", icon: "🎒", title: "입영 준비",
+      tip: "생활에 필요한 물품은 부대에서 지급돼요. 시중 물품 중 일부는 반입이 안 될 수 있어요.",
+      items: [
+        { id: "enlist-allowed", title: "반입 가능 물품 확인", note: "입영 부대(훈련소) 누리집 안내 확인", due: "2027-04-19" },
+        { id: "enlist-phone-plan", title: "휴대폰 요금제 정리", note: "장병 전용 요금제를 쓸 거면 장기 약정 가입은 피하기", due: "2027-04-30" },
+        { id: "enlist-hair", title: "두발 정리", note: "스포츠형", due: "2027-05-08" },
+        { id: "enlist-docs", title: "필수 지참물 챙기기", note: "입영통지서, 신분증, 나라사랑카드, 6·25 전사자 유가족 찾기 설문지", due: "2027-05-09" },
+        { id: "enlist-phone", title: "휴대폰과 일체형 충전기 챙기기", note: "USB형 충전기는 안 됨", due: "2027-05-09" },
+        { id: "enlist-glasses-cash", title: "안경 챙기고 카드에 소액 현금 넣어두기", note: "평소 쓰는 안경, 나라사랑카드에 소액", due: "2027-05-09" },
+        { id: "enlist-clothes", title: "입영 당일 복장 준비", note: "간소복 + 운동화", due: "2027-05-09" }
+      ]
+    },
+    {
+      id: "money", icon: "💳", title: "돈과 행정",
+      tipHtml: "<b>장병내일준비적금</b> 미리 알아둘 것<ul>" +
+        "<li>한도: 은행별 월 30만 원, 개인별 최대 월 55만 원</li>" +
+        "<li>매칭지원금은 납입액의 100%. 만기가 전역 예정일로 고정이라 늦게 가입할수록 손해 → 입영 후 최대한 빨리 가입</li>" +
+        "<li>중도 해지하면 매칭지원금·비과세 혜택 없음</li>" +
+        "<li>가입자격확인서는 입영 후에 발급돼요</li></ul>",
+      items: [
+        { id: "money-banks", title: "적금 가입할 은행 계좌 2개 이상 만들기", note: "은행 앱에 미리 로그인해 두기", due: "2027-04-19" },
+        { id: "money-portal", title: "‘나라사랑포털’ 앱 설치", note: "입영 후 가입자격확인서 발급용", due: "2027-04-30" },
+        { id: "money-invest", title: "투자 계좌 정리", note: "복무 중 신경 안 써도 되는 상태로", due: "2027-04-30" },
+        { id: "money-autopay", title: "휴대폰 요금·자동이체 점검", note: "복무 중 빠져나갈 돈 확인", due: "2027-04-30" },
+        { id: "money-subs", title: "쓰지 않을 구독 해지 또는 일시정지", note: "", due: "2027-05-03" }
+      ]
+    },
+    {
+      id: "health", icon: "💪", title: "몸과 건강",
+      tip: "훈련소 성적이 특기와 자대 선택에 반영돼요.",
+      items: [
+        { id: "health-treatment", title: "진행 중인 치료 일정 확인", note: "입대 전에 마무리할 수 있는지 담당의와 상의", due: "2027-01-31" },
+        { id: "health-dental", title: "치과 검진", note: "", due: "2027-03-31" },
+        { id: "health-sleep", title: "아침형 수면 패턴으로 바꾸기 시작", note: "입영 2~3주 전부터", due: "2027-04-19" },
+        { id: "health-fitness", title: "체력 유지 루틴 꾸준히", note: "입영 전날까지", due: "2027-05-09" }
+      ]
+    },
+    {
+      id: "return", icon: "📚", title: "복학 대비",
+      items: [
+        { id: "return-retake", title: "재수강할 과목 목록 정리", note: "", due: "2027-03-31" },
+        { id: "return-semester", title: "복학 학기 계산", note: "전역 예정일 기준", due: "2027-03-31" },
+        { id: "return-study", title: "복무 중 공부 계획 세우기", note: "어학 시험, 코딩 등", due: "2027-04-30" }
+      ]
+    }
+  ];
+
+  // ---------- 날짜 ----------
+  var DAY = 86400000;
+  function parseDate(s) {
+    var p = s.split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function today() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  function daysUntil(s) {
+    return Math.round((parseDate(s) - today()) / DAY);
+  }
+  var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+  function fmtDate(s) {
+    var d = parseDate(s);
+    return (d.getMonth() + 1) + "/" + d.getDate() + " (" + WEEK[d.getDay()] + ")";
+  }
+  function relLabel(n) {
+    if (n === 0) return "오늘";
+    if (n < 0) return (-n) + "일 지남";
+    return "D-" + n;
+  }
+
+  // ---------- 저장 ----------
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가(사생활 모드 등) */ }
+  }
+  var state = load();
+
+  // ---------- 렌더 ----------
+  var areasEl = document.getElementById("areas");
+  var allItems = [];
+
+  AREAS.forEach(function (area) {
+    var sec = document.createElement("section");
+    sec.className = "area";
+    sec.id = "area-" + area.id;
+    sec.setAttribute("aria-labelledby", "h-" + area.id);
+
+    var head = document.createElement("div");
+    head.className = "area-head";
+    head.innerHTML =
+      '<span class="area-icon" aria-hidden="true">' + area.icon + "</span>" +
+      '<h2 class="area-title" id="h-' + area.id + '"></h2>' +
+      '<span class="area-count"></span>';
+    head.querySelector("h2").textContent = area.title;
+    sec.appendChild(head);
+
+    var abar = document.createElement("div");
+    abar.className = "area-bar";
+    abar.innerHTML = "<span></span>";
+    sec.appendChild(abar);
+
+    if (area.tip || area.tipHtml) {
+      var tip = document.createElement("div");
+      tip.className = "tip";
+      if (area.tipHtml) tip.innerHTML = area.tipHtml; else tip.textContent = area.tip;
+      sec.appendChild(tip);
+    }
+
+    var ul = document.createElement("ul");
+    ul.className = "items";
+    var sorted = area.items.slice().sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
+    sorted.forEach(function (it) {
+      var li = document.createElement("li");
+      li.className = "item";
+      var cbId = "cb-" + it.id;
+      li.innerHTML =
+        '<label for="' + cbId + '">' +
+          '<input type="checkbox" id="' + cbId + '">' +
+          '<span class="item-body"><span class="item-title"></span><span class="item-note"></span></span>' +
+          '<span class="due"></span>' +
+        "</label>";
+      li.querySelector(".item-title").textContent = it.title;
+      var noteEl = li.querySelector(".item-note");
+      if (it.note) noteEl.textContent = it.note; else noteEl.remove();
+      var cb = li.querySelector("input");
+      cb.checked = !!state[it.id];
+      cb.addEventListener("change", function () {
+        if (cb.checked) state[it.id] = true; else delete state[it.id];
+        save();
+        update();
+      });
+      ul.appendChild(li);
+      allItems.push({ item: it, area: area, li: li, cb: cb });
+    });
+    sec.appendChild(ul);
+
+    var empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "이 영역은 모두 끝냈어요 ✓";
+    sec.appendChild(empty);
+
+    areasEl.appendChild(sec);
+    area.el = sec;
+  });
+
+  function updateDday() {
+    var n = daysUntil(ENLIST);
+    var dEl = document.getElementById("dday");
+    var sub = document.getElementById("ddaySub");
+    if (n > 0) {
+      dEl.textContent = "D-" + n;
+      var w = Math.floor(n / 7), r = n % 7;
+      var parts = [];
+      if (w) parts.push(w + "주");
+      if (r) parts.push(r + "일");
+      sub.textContent = "입영까지 " + parts.join(" ") + " 남았어요";
+    } else if (n === 0) {
+      dEl.textContent = "D-DAY";
+      sub.textContent = "오늘 입영해요. 잘 다녀오세요!";
+    } else {
+      dEl.textContent = "D+" + (-n);
+      sub.textContent = "입영한 지 " + (-n) + "일째";
+    }
+  }
+
+  function update() {
+    var total = allItems.length, done = 0, next = null;
+
+    allItems.forEach(function (x) {
+      var isDone = x.cb.checked;
+      if (isDone) done++;
+      x.li.classList.toggle("done", isDone);
+      var n = daysUntil(x.item.due);
+      var due = x.li.querySelector(".due");
+      due.className = "due" + (isDone ? "" : n < 0 ? " over" : n <= 14 ? " soon" : "");
+      due.innerHTML = "";
+      due.appendChild(document.createTextNode(fmtDate(x.item.due)));
+      if (!isDone) {
+        var sm = document.createElement("small");
+        sm.textContent = relLabel(n);
+        due.appendChild(sm);
+        if (!next || x.item.due < next.item.due) next = x;
+      }
+    });
+
+    AREAS.forEach(function (area) {
+      var its = allItems.filter(function (x) { return x.area === area; });
+      var d = its.filter(function (x) { return x.cb.checked; }).length;
+      var c = area.el.querySelector(".area-count");
+      c.textContent = d + " / " + its.length;
+      c.classList.toggle("all-done", d === its.length);
+      area.el.querySelector(".area-bar > span").style.width = (its.length ? d / its.length * 100 : 0) + "%";
+      area.el.classList.toggle("complete", d === its.length);
+    });
+
+    var pct = total ? Math.round(done / total * 100) : 0;
+    document.getElementById("remain").textContent = total - done;
+    document.getElementById("pct").textContent = pct + "% (" + done + "/" + total + ")";
+    var bar = document.getElementById("bar");
+    bar.setAttribute("aria-valuenow", pct);
+    bar.firstElementChild.style.width = pct + "%";
+
+    var nu = document.getElementById("nextUp");
+    if (next) {
+      nu.innerHTML = "";
+      nu.appendChild(document.createTextNode("가장 가까운 마감: "));
+      var b = document.createElement("b");
+      b.textContent = next.item.title;
+      nu.appendChild(b);
+      nu.appendChild(document.createTextNode(" · " + fmtDate(next.item.due) + " (" + relLabel(daysUntil(next.item.due)) + ")"));
+    } else {
+      nu.textContent = "모든 준비를 끝냈어요. 수고했어요!";
+    }
+  }
+
+  // ---------- 완료 숨기기 / 초기화 ----------
+  var hide = document.getElementById("hideDone");
+  try { hide.checked = localStorage.getItem(HIDE_KEY) === "1"; } catch (e) {}
+  document.body.classList.toggle("hide-done", hide.checked);
+  hide.addEventListener("change", function () {
+    document.body.classList.toggle("hide-done", hide.checked);
+    try { localStorage.setItem(HIDE_KEY, hide.checked ? "1" : "0"); } catch (e) {}
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!confirm("체크한 항목을 모두 지울까요? 되돌릴 수 없어요.")) return;
+    state = {};
+    save();
+    allItems.forEach(function (x) { x.cb.checked = false; });
+    update();
+  });
+
+  // 다른 탭에서 바꾼 내용 반영
+  window.addEventListener("storage", function (e) {
+    if (e.key !== STORE_KEY) return;
+    state = load();
+    allItems.forEach(function (x) { x.cb.checked = !!state[x.item.id]; });
+    update();
+  });
+
+  // 자정이 지나면 D-day와 마감 표시 갱신
+  function tick() { updateDday(); update(); }
+  tick();
+  var lastDay = today().getTime();
+  setInterval(function () {
+    var t = today().getTime();
+    if (t !== lastDay) { lastDay = t; tick(); }
+  }, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+})();
+</script>
+</body>
+</html>
