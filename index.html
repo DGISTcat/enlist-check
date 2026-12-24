@@ -254,6 +254,8 @@
   .form-row > label { flex: 1 1 180px; font-size: 14px; color: var(--muted); }
   .form-row .field { display: block; margin-top: 4px; }
   .form-err { margin: 10px 0 0; color: var(--danger); font-size: 14.5px; }
+  .now-card { margin-top: 14px; }
+  .now-desc { margin: -8px 18px 6px; font-size: 14.5px; color: var(--muted); }
   .now-list { list-style: none; margin: 0; padding: 0; }
   .add-form { margin-top: 14px; }
   .add-form h3 { margin: 0 0 10px; font-size: 16px; }
@@ -297,7 +299,6 @@
   <div class="wrap">
     <a class="brand" href="#top">입대 전 정리<span id="navDday"></span></a>
     <ul class="menu" id="menu">
-      <li><a href="#now">지금 할 일</a></li>
       <li><a href="#timeline">일정</a></li>
       <li><a href="#school">학교</a></li>
       <li><a href="#enlist">입영 당일</a></li>
@@ -334,14 +335,6 @@
     <p class="form-err" id="setupErr" role="alert" hidden></p>
   </form>
 
-  <section class="block" id="now" aria-labelledby="h-now">
-    <div class="block-head">
-      <h2 id="h-now" tabindex="-1">지금 할 일</h2>
-      <p id="nowDesc"></p>
-    </div>
-    <div class="card area"><ul class="now-list" id="nowList"></ul></div>
-  </section>
-
   <section class="block" id="timeline" aria-labelledby="h-timeline">
     <div class="block-head">
       <h2 id="h-timeline">한눈에 보는 일정</h2>
@@ -364,6 +357,11 @@
       </div>
       <div class="bar" role="progressbar" aria-label="전체 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><span></span></div>
       <p class="next-up" id="nextUp"></p>
+    </div>
+    <div class="card area now-card">
+      <div class="area-head"><h3 class="area-title" id="h-now" tabindex="-1">먼저 할 일</h3></div>
+      <p class="now-desc" id="nowDesc"></p>
+      <ul class="now-list" id="nowList"></ul>
     </div>
     <div class="toolbar">
       <label class="toggle"><input type="checkbox" id="hideDone"> 완료한 항목 숨기기</label>
@@ -655,7 +653,7 @@
   /* ---------- 저장 ---------- */
   function loadJSON(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 */ } }
-  var state, memos, settings, edits, custom, isNew;
+  var state, memos, settings, edits, custom;
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function cleanSettings(v) {
     if (!isObj(v) || !validDate(v.date)) return null;
@@ -688,16 +686,11 @@
     memos = cleanMap(loadJSON(MEMO_KEY), "string");
     edits = cleanEdits(loadJSON(EDIT_KEY));
     custom = cleanCustom(loadJSON(CUSTOM_KEY));
-    var raw = loadJSON(SET_KEY);
-    settings = cleanSettings(raw);
-    // 예전 버전에서 체크나 메모를 해 둔 사람은 원래 입영일을 그대로 써요. pending은 새로 온 사람이라는 표시.
-    isNew = !settings && (raw.pending === true || (!Object.keys(state).length && !Object.keys(memos).length));
-    if (!settings) settings = { date: BASE, unit: "" };
-    saveJSON(SET_KEY, isNew ? { pending: true } : settings);
+    settings = cleanSettings(loadJSON(SET_KEY)) || { date: BASE, unit: "" };
   }
   function saveAll() {
     saveJSON(STORE_KEY, state); saveJSON(MEMO_KEY, memos); saveJSON(EDIT_KEY, edits); saveJSON(CUSTOM_KEY, custom);
-    saveJSON(SET_KEY, isNew ? { pending: true } : settings);
+    saveJSON(SET_KEY, settings);
   }
   loadAll();
   function unitOf() { return UNITS.filter(function (u) { return u.id === settings.unit; })[0] || null; }
@@ -1020,7 +1013,7 @@
   /* ---------- 갱신 ---------- */
   function updateDday() {
     var n = daysUntil(settings.date);
-    document.getElementById("enlistTitle").textContent = (isNew ? "예시 입영일 " : "입영일 ") + longDate(settings.date);
+    document.getElementById("enlistTitle").textContent = "입영일 " + longDate(settings.date);
     var dEl = document.getElementById("dday");
     var sub = document.getElementById("ddaySub");
     var nav = document.getElementById("navDday");
@@ -1090,7 +1083,9 @@
         var on = links.filter(function (a) { return a.classList.contains("on"); })[0];
         if (on && on.scrollIntoView) {
           var menu = document.getElementById("menu");
-          menu.scrollLeft = on.offsetLeft - menu.clientWidth / 2 + on.clientWidth / 2;
+          // offsetLeft는 메뉴가 아니라 nav 기준이라, 화면에서의 실제 위치 차이로 계산해요.
+          var mr = menu.getBoundingClientRect(), or = on.getBoundingClientRect();
+          menu.scrollLeft += or.left + or.width / 2 - (mr.left + mr.width / 2);
         }
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
@@ -1110,10 +1105,10 @@
   });
 
   /* ---------- 되돌리기 ---------- */
-  function snapshot() { return JSON.stringify({ state: state, memos: memos, edits: edits, custom: custom, settings: settings, isNew: isNew }); }
+  function snapshot() { return JSON.stringify({ state: state, memos: memos, edits: edits, custom: custom, settings: settings }); }
   function putBack(json) {
     var o = JSON.parse(json);
-    state = o.state; memos = o.memos; edits = o.edits; custom = o.custom; settings = o.settings; isNew = o.isNew;
+    state = o.state; memos = o.memos; edits = o.edits; custom = o.custom; settings = o.settings;
     saveAll();
     redraw();
   }
@@ -1140,11 +1135,8 @@
     $("openSetup").setAttribute("aria-expanded", String(on));
     $("setupErr").hidden = true;
     if (!on) return;
-    $("setDate").value = isNew ? "" : settings.date;
+    $("setDate").value = settings.date;
     $("setUnit").value = settings.unit;
-    $("setupTitle").textContent = isNew ? "입영일이 언제예요?" : "입영일과 부대";
-    $("setupDesc").textContent = isNew ? "날짜를 넣으면 할 일마다 마감일이 정해져요. 지금 보이는 날짜는 예시예요."
-      : "입영일을 바꾸면 모든 마감일이 같은 간격으로 따라 움직여요.";
   }
   $("openSetup").addEventListener("click", function () { showSetup($("setup").hidden); });
   $("setup").addEventListener("submit", function (e) {
@@ -1155,11 +1147,10 @@
       $("setupErr").hidden = false; $("setDate").focus();
       return;
     }
-    var before = snapshot(), first = isNew;
+    var before = snapshot();
     settings = { date: d, unit: $("setUnit").value };
-    isNew = false;
     saveAll(); redraw(); $("openSetup").focus();
-    toast("입영일에 맞춰 일정을 바꿨어요", first ? null : before);
+    toast("입영일에 맞춰 일정을 바꿨어요", before);
   });
 
   /* ---------- 할 일 추가 ---------- */
@@ -1230,7 +1221,7 @@
       return;
     }
     var before = snapshot();
-    settings = set; isNew = false;
+    settings = set;
     state = cleanMap(o.state, "boolean"); memos = cleanMap(o.memos, "string");
     edits = cleanEdits(o.edits); custom = cleanCustom(o.custom);
     saveAll(); redraw(); showRestore(false);
@@ -1263,10 +1254,10 @@
   function redraw() {
     openEdit = null;
     memoEls.forEach(function (x) { if (x.ta !== document.activeElement) x.ta.value = memos[x.card.id] || ""; });
-    renderUnit(); renderAreas(); tick(); updateBadges(); showSetup(isNew);
+    renderUnit(); renderAreas(); tick(); updateBadges(); showSetup(false);
   }
   function tick() { updateDday(); update(); }
-  renderUnit(); renderAreas(); showSetup(isNew);
+  renderUnit(); renderAreas();
   tick();
   updateBadges();
   var lastDay = today().getTime();
