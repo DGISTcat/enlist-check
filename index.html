@@ -194,23 +194,23 @@
   ul.items { list-style: none; margin: 0; padding: 6px 0 8px; }
   li.item { border-top: 1px solid var(--line); }
   li.item:first-child { border-top: 0; }
-  li.item label { display: flex; align-items: flex-start; gap: 12px; padding: 11px 18px; cursor: pointer; }
-  li.item label:hover { background: color-mix(in srgb, var(--bg) 60%, transparent); }
-  li.item input {
+  .item-row label, .now-list label { display: flex; align-items: flex-start; gap: 12px; padding: 11px 18px; cursor: pointer; }
+  .item-row label:hover, .now-list label:hover { background: color-mix(in srgb, var(--bg) 60%, transparent); }
+  li.item input[type="checkbox"] {
     flex: none; appearance: none; -webkit-appearance: none;
     width: 22px; height: 22px; margin: 2px 0 0;
     border: 2px solid #b9bcb3; border-radius: 6px;
     display: grid; place-items: center; cursor: pointer;
     transition: background .15s, border-color .15s;
   }
-  li.item input::after {
+  li.item input[type="checkbox"]::after {
     content: ""; width: 5px; height: 10px;
     border: solid #fff; border-width: 0 2.5px 2.5px 0;
     transform: rotate(45deg) translate(-1px, -1px) scale(0); transition: transform .15s;
   }
-  li.item input:checked { background: var(--accent); border-color: var(--accent); }
-  li.item input:checked::after { transform: rotate(45deg) translate(-1px, -1px) scale(1); }
-  li.item input:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  li.item input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+  li.item input[type="checkbox"]:checked::after { transform: rotate(45deg) translate(-1px, -1px) scale(1); }
+  li.item input[type="checkbox"]:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
   .item-body { flex: 1; min-width: 0; }
   .item-title { display: block; font-weight: 500; }
   .item-note { display: block; margin-top: 1px; font-size: 14px; color: var(--muted); }
@@ -222,11 +222,65 @@
   .due small { display: block; font-size: 11.5px; font-weight: 500; opacity: .85; }
   .due.soon { background: var(--warn-soft); color: var(--warn); }
   .due.over { background: var(--danger-soft); color: var(--danger); }
+  .empty-now { padding: 18px; color: var(--muted); }
   li.item.done .item-title { color: var(--muted); text-decoration: line-through; }
   li.item.done .due { background: transparent; }
   body.hide-done li.item.done { display: none; }
   .empty { display: none; padding: 6px 18px 14px; font-size: 14px; color: var(--muted); margin: 0; }
   body.hide-done .area.complete .empty { display: block; }
+
+  /* ---------- 설정 · 지금 할 일 · 항목 수정 ---------- */
+  button, input, select, textarea { font-family: inherit; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .btn.main { background: var(--hero); border-color: var(--hero); color: #fff; }
+  .btn:focus-visible, .edit-btn:focus-visible, .field:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .field {
+    width: 100%; min-height: 44px; padding: 8px 10px; font-size: 16px; color: var(--text);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+  }
+  .hero-edit {
+    margin-top: 14px; min-height: 40px; padding: 6px 14px; border-radius: 10px; cursor: pointer;
+    background: transparent; border: 1px solid rgba(255,255,255,.5); color: #fff; font-size: 14.5px;
+  }
+  .hero-edit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .setup { margin-top: 14px; }
+  .setup h2 { margin: 0; font-size: 19px; }
+  .setup > p { margin: 4px 0 14px; color: var(--muted); font-size: 15px; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .form-row > label { flex: 1 1 180px; font-size: 14px; color: var(--muted); }
+  .form-row .field { display: block; margin-top: 4px; }
+  .form-err { margin: 10px 0 0; color: var(--danger); font-size: 14.5px; }
+  .now-list { list-style: none; margin: 0; padding: 0; }
+  .add-form { margin-top: 14px; }
+  .add-form h3 { margin: 0 0 10px; font-size: 16px; }
+  .item-row { display: flex; align-items: stretch; }
+  .item-row label { flex: 1; min-width: 0; padding-right: 4px; }
+  .edit-btn {
+    flex: none; min-width: 52px; border: 0; background: none; color: var(--muted);
+    font-size: 13.5px; cursor: pointer; padding: 0 12px 0 6px; border-radius: 10px;
+  }
+  .edit-btn:hover { color: var(--text); }
+  .item-edit { padding: 4px 18px 16px 52px; }
+  .item-edit .btn { font-size: 14px; }
+  .skipped { margin: 0; padding: 10px 18px 14px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+  .skipped button { border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 14px; min-height: 32px; padding: 0 6px; }
+  .src { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tools + p { margin: 12px 0 0; }
+  .restore { margin-top: 14px; }
+  .restore label { font-size: 14px; color: var(--muted); }
+  .restore textarea { min-height: 88px; margin: 4px 0 10px; font-size: 16px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20;
+    display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px);
+    background: #22261f; color: #fff; border: 1px solid #4a5046; border-radius: 12px; padding: 10px 16px; font-size: 15px;
+  }
+  .toast button { flex: none; border: 0; background: none; color: #a9d6b2; font-weight: 700; font-size: 15px; min-height: 36px; cursor: pointer; }
+  [hidden] { display: none !important; }
 
   footer { margin: 48px 0 40px; font-size: 14px; color: var(--muted); }
   footer p { margin: 6px 0; }
@@ -243,6 +297,7 @@
   <div class="wrap">
     <a class="brand" href="#top">입대 전 정리<span id="navDday"></span></a>
     <ul class="menu" id="menu">
+      <li><a href="#now">지금 할 일</a></li>
       <li><a href="#timeline">일정</a></li>
       <li><a href="#school">학교</a></li>
       <li><a href="#enlist">입영 당일</a></li>
@@ -258,14 +313,34 @@
   <header class="hero">
     <p class="hero-dday" id="dday">D-</p>
     <div class="hero-text">
-      <h1>입영일 2027년 5월 10일 (월)</h1>
+      <h1 id="enlistTitle">입영일</h1>
       <p id="ddaySub"></p>
       <div class="hero-stats">
         <span id="statDone"></span>
         <span id="statVerify"></span>
       </div>
+      <button type="button" class="hero-edit" id="openSetup" aria-expanded="false" aria-controls="setup">입영일·부대 바꾸기</button>
     </div>
   </header>
+
+  <form class="card setup" id="setup" hidden>
+    <h2 id="setupTitle">입영일과 부대</h2>
+    <p id="setupDesc">입영일을 바꾸면 모든 마감일이 같은 간격으로 따라 움직여요.</p>
+    <div class="form-row">
+      <label>입영일<input class="field" type="date" id="setDate" required></label>
+      <label>입영 부대<select class="field" id="setUnit"></select></label>
+      <button type="submit" class="btn main">저장</button>
+    </div>
+    <p class="form-err" id="setupErr" role="alert" hidden></p>
+  </form>
+
+  <section class="block" id="now" aria-labelledby="h-now">
+    <div class="block-head">
+      <h2 id="h-now" tabindex="-1">지금 할 일</h2>
+      <p id="nowDesc"></p>
+    </div>
+    <div class="card area"><ul class="now-list" id="nowList"></ul></div>
+  </section>
 
   <section class="block" id="timeline" aria-labelledby="h-timeline">
     <div class="block-head">
@@ -294,10 +369,40 @@
       <label class="toggle"><input type="checkbox" id="hideDone"> 완료한 항목 숨기기</label>
     </div>
     <div class="grid" id="areas" style="margin-top:6px"></div>
+    <form class="card add-form" id="addForm">
+      <h3>내 할 일 추가</h3>
+      <div class="form-row">
+        <label>할 일<input class="field" type="text" id="addTitle" maxlength="60" placeholder="예: 친구들과 송별 모임" required></label>
+        <label>영역<select class="field" id="addArea"></select></label>
+        <label>마감일<input class="field" type="date" id="addDue" required></label>
+        <button type="submit" class="btn main">추가</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="block" id="keep" aria-labelledby="h-keep">
+    <div class="block-head">
+      <h2 id="h-keep">캘린더와 옮기기</h2>
+      <p>휴대폰과 컴퓨터는 자동으로 연동되지 않아요.</p>
+    </div>
+    <div class="card">
+      <div class="tools">
+        <button type="button" class="btn" id="icsBtn">남은 일정을 캘린더 파일로 받기</button>
+        <button type="button" class="btn" id="backupBtn">다른 기기로 옮길 내용 복사</button>
+        <button type="button" class="btn" id="restoreBtn" aria-expanded="false" aria-controls="restoreBox">옮겨 온 내용 붙여넣기</button>
+      </div>
+      <p class="src">캘린더 파일은 받은 때의 일정이에요. 날짜를 바꾸면 다시 받으세요. 복사한 내용에는 적어 둔 메모도 들어 있으니 남에게 보내지 마세요.</p>
+      <div class="memo restore" id="restoreBox" hidden>
+        <label for="restoreText" id="restoreLabel">다른 기기에서 복사한 내용</label>
+        <textarea id="restoreText" spellcheck="false"></textarea>
+        <button type="button" class="btn main" id="restoreDo">이 내용으로 바꾸기</button>
+        <p class="form-err" id="restoreErr" role="alert" hidden></p>
+      </div>
+    </div>
   </section>
 
   <footer>
-    <p><b>체크와 메모는 지금 보고 있는 기기의 브라우저에만 저장돼요.</b> 인터넷에 올라가지 않고, 다른 사람에게 보이지 않으며, 다른 기기와도 연동되지 않아요.</p>
+    <p><b>입영일, 체크, 메모, 추가한 일은 지금 보고 있는 기기의 브라우저에만 저장돼요.</b> 인터넷에 올라가지 않고, 다른 사람에게 보이지 않으며, 다른 기기와도 연동되지 않아요.</p>
     <p>학교 규정은 학교마다 달라서 학사팀에 꼭 직접 확인하세요. 입영 안내와 적금 조건은 바뀔 수 있으니 입영통지서와 공식 안내를 기준으로 하세요.</p>
     <p>참고 자료</p>
     <ul>
@@ -306,9 +411,10 @@
       <li><a href="https://kbthink.com/savings/basics/military-savings-guide.html" target="_blank" rel="noopener">장병내일준비적금 가이드 (KB)</a></li>
       <li><a href="https://glasswallet.com/calculate/military-savings" target="_blank" rel="noopener">장병적금 FAQ</a></li>
     </ul>
-    <button type="button" class="reset" id="reset">체크·메모 모두 지우기</button>
+    <button type="button" class="reset" id="reset">체크·메모·추가한 일 모두 지우기</button>
   </footer>
 </main>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastUndo">되돌리기</button></div>
 
 <script>
 (function () {
@@ -320,14 +426,33 @@
      id는 저장된 체크·메모와 연결되므로 한 번 정한 뒤 바꾸지 않아요.
      ===================================================================== */
 
-  var ENLIST = "2027-05-10";
+  // CHECK의 due는 이 날짜에 입영한다고 보고 적은 날짜예요. 다른 입영일을 고르면 같은 간격으로 옮겨져요.
+  var BASE = "2027-05-10";
+
+  // 병무청 안내를 직접 열어 확인한 날. 내용을 다시 확인하면 이 날짜도 바꿔요.
+  var CHECKED = "2026-12-24";
+  var MMA = "https://www.mma.go.kr/gwangju/contents.do?mc=";
+  var SRC_MMA = { name: "병무청 입영안내", url: MMA + "mma0000739" };
+  var SRC_EXAM = { name: "병무청 입영판정검사", url: "https://www.mma.go.kr/contents.do?mc=mma0002215" };
+  var SRC_KB = { name: "KB 장병내일준비적금 가이드", url: "https://kbthink.com/savings/basics/military-savings-guide.html" };
+
+  // 입영 부대. months는 복무 개월 수, way는 병무청 '가는 길' 페이지, site는 병무청이 연결해 둔 훈련단 누리집.
+  var KATC = "http://www.katc.mil.kr/katc/living/supply.jsp";
+  var UNITS = [
+    { id: "katc", name: "육군훈련소 (논산)", months: 18, addr: "충남 논산시 연무읍 황화정리 971-33 (입영심사대 1주차장)", way: "mma0002079", site: KATC },
+    { id: "navy", name: "해군교육사령부 (진해)", months: 20, addr: "경남 창원시 진해구 진희로 111", way: "mma0002081", site: "https://www.edunavy.mil.kr:10003" },
+    { id: "marine", name: "해병대교육훈련단 (포항)", months: 18, addr: "경북 포항시 남구 오천읍 도솔로46번길 49-18", way: "mma0002080", site: "http://etg.rokmc.mil.kr/content/view.do?sMenuKey=58&searchContentKey=27" },
+    { id: "air", name: "공군교육사령부 (진주)", months: 21, addr: "경남 진주시 금산면 송백로 46", way: "mma0002082", site: "https://www.airforce.mil.kr/user/indexMain.action?siteId=last2" }
+  ].concat([[3, "2049"], [5, "2050"], [6, "2051"], [7, "2052"], [12, "2056"], [15, "2057"], [21, "2048"], [31, "2068"],
+    [32, "2069"], [35, "2070"], [36, "2071"], [37, "2072"], [39, "2073"], [50, "2074"], [51, "2075"], [55, "2077"]
+  ].map(function (d) { return { id: "div" + d[0], name: "육군 " + d[0] + "사단", months: 18, way: "mma000" + d[1] }; }));
 
   // 정보 요약 카드. verify: true 이면 "학사팀 확인 필요" 표시 + 메모 칸.
   var INFO = [
     {
       id: "school", title: "학교", desc: "공식 자료를 아직 못 찾은 부분은 학사팀에 직접 확인해서 메모 칸에 적어 두세요.",
       cards: [
-        { id: "school-process", title: "군휴학 절차", verify: true, memoLabel: "학사팀 답변 (처리 순서·필요 서류)",
+        { id: "school-process", title: "군휴학 절차", verify: true, src: SRC_MMA, memoLabel: "학사팀 답변 (처리 순서·필요 서류)",
           points: [
             "병무청 안내: 재학생은 입영 전에 휴학하고, 일반휴학에서 <span class='em'>군입영 휴학</span>으로 전환",
             "입영통지서 사본으로 신청할 수 있음",
@@ -354,25 +479,35 @@
     {
       id: "enlist", title: "입영 당일", desc: "입영 전날 이 부분만 다시 보면 돼요.",
       cards: [
-        { id: "enlist-docs", title: "필수 지참물",
+        { id: "enlist-exam", title: "입영판정검사 (입영 전에 꼭)", src: SRC_EXAM,
+          points: [
+            "입영통지서와 함께 검사 통지를 받은 사람은 <span class='em'>입영 30일 전부터 입영 전날 사이</span>에 지방병무청에서 검사",
+            "검사 날짜와 장소는 병무청 앱과 이메일로 안내",
+            "챙길 것: 신분증, 나라사랑카드(발급받은 경우), 필요하면 병무용 진단서",
+            "병역판정검사 등을 받은 지 6개월이 안 됐으면 제외",
+            "2025년 7월부터 입영 후 귀가제도가 없어져서, 아픈 곳은 입영 전에 알려야 함"
+          ] },
+        { id: "enlist-unit", title: "내 입영 부대", unit: true, src: SRC_MMA, points: [] },
+        { id: "enlist-docs", title: "필수 지참물", src: SRC_MMA,
           points: [
             "<span class='em'>입영통지서</span>",
             "<span class='em'>신분증</span>",
             "<span class='em'>나라사랑카드</span>",
             "<span class='em'>6·25 전사자 유가족 찾기 설문지</span>"
           ] },
-        { id: "enlist-phone", title: "휴대폰",
+        { id: "enlist-phone", title: "휴대폰", src: SRC_MMA,
           points: [
+            "훈련 기간에는 주말·공휴일에 하루 1시간씩 사용",
             "휴대폰을 쓰려면 휴대폰과 <span class='em'>일체형 충전기</span>를 챙기기",
             "USB형(케이블 분리형) 충전기는 안 됨",
             "장병 전용 요금제를 쓸 생각이면 입영 전에 장기 약정 요금제 가입은 피하기"
           ] },
-        { id: "enlist-small", title: "안경 · 현금",
+        { id: "enlist-small", title: "안경 · 현금", src: SRC_MMA,
           points: [
             "시력이 나쁘면 평소 쓰는 안경을 꼭 챙기기",
             "나라사랑카드에 소액 현금을 넣어 두는 것을 권장"
           ] },
-        { id: "enlist-look", title: "복장 · 두발 · 물품",
+        { id: "enlist-look", title: "복장 · 두발 · 물품", src: SRC_MMA,
           points: [
             "두발: 스포츠형",
             "복장: 간소복에 운동화",
@@ -384,11 +519,12 @@
     {
       id: "money", title: "돈 · 적금", desc: "장병내일준비적금은 늦게 가입할수록 손해예요.",
       cards: [
-        { id: "money-limit", title: "장병내일준비적금 조건",
+        { id: "money-limit", title: "장병내일준비적금 조건", src: SRC_KB,
           points: [
             "한도: 은행별 월 30만 원, 개인별 최대 월 <span class='em'>55만 원</span>",
             "매칭지원금: 납입액의 <span class='em'>100%</span>",
             "만기일이 전역 예정일로 고정 → 가입이 늦을수록 납입 횟수와 매칭지원금이 줄어듦",
+            "월 55만 원을 넣는다면 한 달 늦을 때마다 매칭지원금이 <span class='em'>최대 55만 원</span> 줄어듦",
             "중도 해지하면 매칭지원금과 비과세 혜택을 못 받음"
           ] },
         { id: "money-prep", title: "입영 전에 해둘 것",
@@ -401,7 +537,8 @@
           points: [
             "쓰지 않을 구독은 해지하거나 일시정지",
             "투자 계좌는 복무 중 신경 쓰지 않아도 되는 상태로 정리",
-            "휴대폰 요금, 자동이체 등 복무 중 빠져나갈 돈 확인"
+            "휴대폰 요금, 자동이체 등 복무 중 빠져나갈 돈 확인",
+            "학자금 대출을 갚는 중이면 입영 전에 한국장학재단에 상환유예 신청"
           ] }
       ]
     },
@@ -411,9 +548,10 @@
         { id: "health-care", title: "진료 · 검진", verify: true, verifyText: "담당의 상의 필요", memoLabel: "상의한 내용",
           points: [
             "진행 중인 치료가 입대 전에 마무리될 수 있는지 담당의와 상의",
-            "치과 검진 받기"
+            "치과 검진 받기",
+            "치료가 더 필요하면 병무청에 입영일 연기를 신청하고 치료부터 받을 수 있음"
           ] },
-        { id: "health-body", title: "체력 · 생활 리듬",
+        { id: "health-body", title: "체력 · 생활 리듬", unsure: true,
           points: [
             "훈련소 성적이 특기와 자대 선택에 반영됨 → 체력 유지",
             "입영 2~3주 전부터 아침형 수면 시간으로 맞추기"
@@ -423,7 +561,7 @@
     {
       id: "return", title: "복학 대비", desc: "",
       cards: [
-        { id: "return-plan", title: "복학 준비", verify: true, verifyText: "직접 계산", memoLabel: "내 복학 예정 학기",
+        { id: "return-plan", title: "복학 준비", verify: true, discharge: true, verifyText: "직접 계산", memoLabel: "내 복학 예정 학기",
           points: [
             "재수강할 과목 목록 정리",
             "전역 예정일 기준으로 복학 학기 계산"
@@ -445,6 +583,8 @@
     { id: "school-dorm", area: "school", title: "기숙사 퇴사 절차와 짐 보관 방법 정하기", note: "", due: "2027-04-24" },
     { id: "school-apply", area: "school", title: "군휴학 신청", note: "입영통지서 사본 첨부", due: "2027-04-26" },
 
+    { id: "enlist-card", area: "enlist", title: "나라사랑카드 있는지 확인", note: "입영판정검사와 입영일에 지참", due: "2027-04-09" },
+    { id: "enlist-exam", area: "enlist", title: "입영판정검사 받기", note: "입영 30일 전부터 가능, 날짜는 병무청 안내 확인", due: "2027-04-26" },
     { id: "enlist-allowed", area: "enlist", title: "반입 가능 물품 확인", note: "훈련소 누리집", due: "2027-04-19" },
     { id: "enlist-phone-plan", area: "enlist", title: "휴대폰 요금제 정리", note: "장기 약정 피하기", due: "2027-04-30" },
     { id: "enlist-hair", area: "enlist", title: "두발 정리", note: "스포츠형", due: "2027-05-08" },
@@ -457,6 +597,7 @@
     { id: "money-portal", area: "money", title: "‘나라사랑포털’ 앱 설치", note: "", due: "2027-04-30" },
     { id: "money-invest", area: "money", title: "투자 계좌 정리", note: "", due: "2027-04-30" },
     { id: "money-autopay", area: "money", title: "휴대폰 요금·자동이체 점검", note: "", due: "2027-04-30" },
+    { id: "money-loan", area: "money", title: "학자금 대출 상환유예 신청", note: "대출이 없으면 수정에서 '해당 없음'", due: "2027-04-26" },
     { id: "money-subs", area: "money", title: "쓰지 않을 구독 해지 또는 일시정지", note: "", due: "2027-05-03" },
 
     { id: "health-treatment", area: "health", title: "진행 중인 치료 일정 확인", note: "담당의와 상의", due: "2027-01-31" },
@@ -469,30 +610,109 @@
     { id: "return-study", area: "return", title: "복무 중 공부 계획 세우기", note: "", due: "2027-04-30" }
   ];
 
-  // 일정에만 보이는 이정표 (체크리스트 항목은 날짜별로 자동으로 일정에 들어가요)
+  // 일정에만 보이는 이정표. 입영일은 자동으로 들어가요 (체크리스트 항목은 날짜별로 자동으로 일정에 들어가요)
   var EXTRA_EVENTS = [
-    { date: ENLIST, text: "입영", key: true },
     { date: null, label: "입영 후", text: "가입자격확인서 나오면 장병내일준비적금 바로 가입", key: true }
   ];
 
   var STORE_KEY = "enlist-check-v1";
   var MEMO_KEY = "enlist-memo-v1";
   var HIDE_KEY = "enlist-check-hide-done";
+  var SET_KEY = "enlist-settings-v1";   // { date, unit }
+  var EDIT_KEY = "enlist-edit-v1";      // { 항목id: { off: 입영일까지 남은 일수, skip: true } }
+  var CUSTOM_KEY = "enlist-custom-v1";  // [ { id, area, title, off } ]
 
   /* ---------- 날짜 ---------- */
   var DAY = 86400000;
   var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
   function parseDate(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function toStr(d) {
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function shift(s, n) { var d = parseDate(s); d.setDate(d.getDate() + n); return toStr(d); }
+  function between(a, b) { return Math.round((parseDate(b) - parseDate(a)) / DAY); }
+  function validDate(s) { return typeof s === "string" && /^20\d\d-\d\d-\d\d$/.test(s) && toStr(parseDate(s)) === s; }
+  function longDate(s) { var d = parseDate(s); return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WEEK[d.getDay()] + ")"; }
   function daysUntil(s) { return Math.round((parseDate(s) - today()) / DAY); }
   function fmtDate(s) { var d = parseDate(s); return (d.getMonth() + 1) + "/" + d.getDate() + " (" + WEEK[d.getDay()] + ")"; }
   function relLabel(n) { return n === 0 ? "오늘" : n < 0 ? (-n) + "일 지남" : "D-" + n; }
+  // 전역 예정일: 복무 개월 수를 더하고 하루를 뺀 날
+  function dischargeDate(s, months) {
+    var d = parseDate(s), day = d.getDate();
+    var t = new Date(d.getFullYear(), d.getMonth() + months, 1);
+    t.setDate(Math.min(day, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate()));
+    t.setDate(t.getDate() - 1);
+    return toStr(t);
+  }
+  function nextSemester(s) {
+    var d = parseDate(s), y = d.getFullYear();
+    if (d < new Date(y, 2, 1)) return y + "년 1학기";
+    if (d < new Date(y, 8, 1)) return y + "년 2학기";
+    return (y + 1) + "년 1학기";
+  }
 
   /* ---------- 저장 ---------- */
   function loadJSON(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 */ } }
-  var state = loadJSON(STORE_KEY);
-  var memos = loadJSON(MEMO_KEY);
+  var state, memos, settings, edits, custom, isNew;
+  function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+  function cleanSettings(v) {
+    if (!isObj(v) || !validDate(v.date)) return null;
+    return { date: v.date, unit: UNITS.some(function (u) { return u.id === v.unit; }) ? v.unit : "" };
+  }
+  function cleanEdits(v) {
+    var out = {};
+    if (isObj(v)) Object.keys(v).forEach(function (k) {
+      var e = v[k], o = {};
+      if (!isObj(e)) return;
+      if (Number.isInteger(e.off) && Math.abs(e.off) < 4000) o.off = e.off;
+      if (e.skip === true) o.skip = true;
+      if (o.skip || o.off != null) out[k] = o;
+    });
+    return out;
+  }
+  function cleanCustom(v) {
+    return (Array.isArray(v) ? v : []).filter(function (c) {
+      return isObj(c) && /^my-[a-z0-9]+$/.test(c.id) && typeof c.title === "string" && c.title.trim() &&
+        Number.isInteger(c.off) && Math.abs(c.off) < 4000 && INFO.some(function (s) { return s.id === c.area; });
+    }).map(function (c) { return { id: c.id, area: c.area, title: c.title.slice(0, 60), off: c.off }; });
+  }
+  function cleanMap(v, type) {
+    var out = {};
+    if (isObj(v)) Object.keys(v).forEach(function (k) { if (typeof v[k] === type && v[k]) out[k] = v[k]; });
+    return out;
+  }
+  function loadAll() {
+    state = cleanMap(loadJSON(STORE_KEY), "boolean");
+    memos = cleanMap(loadJSON(MEMO_KEY), "string");
+    edits = cleanEdits(loadJSON(EDIT_KEY));
+    custom = cleanCustom(loadJSON(CUSTOM_KEY));
+    var raw = loadJSON(SET_KEY);
+    settings = cleanSettings(raw);
+    // 예전 버전에서 체크나 메모를 해 둔 사람은 원래 입영일을 그대로 써요. pending은 새로 온 사람이라는 표시.
+    isNew = !settings && (raw.pending === true || (!Object.keys(state).length && !Object.keys(memos).length));
+    if (!settings) settings = { date: BASE, unit: "" };
+    saveJSON(SET_KEY, isNew ? { pending: true } : settings);
+  }
+  function saveAll() {
+    saveJSON(STORE_KEY, state); saveJSON(MEMO_KEY, memos); saveJSON(EDIT_KEY, edits); saveJSON(CUSTOM_KEY, custom);
+    saveJSON(SET_KEY, isNew ? { pending: true } : settings);
+  }
+  loadAll();
+  function unitOf() { return UNITS.filter(function (u) { return u.id === settings.unit; })[0] || null; }
+
+  // 지금 입영일 기준의 할 일 목록. 기본 항목에 고친 날짜와 추가한 일을 합쳐요.
+  function tasks(withSkipped) {
+    return CHECK.map(function (c) {
+      var e = edits[c.id] || {};
+      var off = e.off != null ? e.off : between(c.due, BASE);
+      return { id: c.id, area: c.area, title: c.title, note: c.note, due: shift(settings.date, -off), skip: !!e.skip };
+    }).concat(custom.map(function (c) {
+      return { id: c.id, area: c.area, title: c.title, note: "", due: shift(settings.date, -c.off), mine: true };
+    })).filter(function (t) { return withSkipped || !t.skip; })
+      .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
+  }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -500,11 +720,17 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  function $(id) { return document.getElementById(id); }
   var areaTitle = {};
   INFO.forEach(function (s) { areaTitle[s.id] = s.title; });
 
   /* ---------- 정보 카드 ---------- */
-  var memoEls = [];
+  function link(text, url) {
+    var a = el("a", null, text);
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  var memoEls = [], unitUl, dischargeLi;
   var infoRoot = document.getElementById("infoSections");
   INFO.forEach(function (sec) {
     var s = el("section", "block");
@@ -525,7 +751,16 @@
       card.appendChild(h3);
       var ul = el("ul");
       c.points.forEach(function (p) { var li = el("li"); li.innerHTML = p; ul.appendChild(li); });
+      if (c.unit) { unitUl = ul; }
+      if (c.discharge) { dischargeLi = el("li", "em"); ul.insertBefore(dischargeLi, ul.firstChild); }
       card.appendChild(ul);
+      if (c.src) {
+        var sp = el("p", "src", CHECKED + " 확인 · ");
+        sp.appendChild(link(c.src.name, c.src.url));
+        card.appendChild(sp);
+      } else if (c.unsure) {
+        card.appendChild(el("p", "src", "공식 안내에서는 아직 확인하지 못한 내용이에요."));
+      }
       if (c.verify) {
         var m = el("div", "memo");
         var lab = el("label", null, "📝 " + (c.memoLabel || "확인한 내용"));
@@ -565,54 +800,178 @@
     document.getElementById("statVerify").textContent = "아직 확인 안 한 것 " + left + "개";
   }
 
+  function renderUnit() {
+    var u = unitOf();
+    unitUl.textContent = "";
+    function row() {
+      var li = el("li");
+      for (var i = 0; i < arguments.length; i++) li.appendChild(typeof arguments[i] === "string" ? document.createTextNode(arguments[i]) : arguments[i]);
+      unitUl.appendChild(li);
+    }
+    if (u) {
+      row(el("span", "em", u.name));
+      if (u.addr) row(u.addr);
+      row(link("병무청 가는 길 안내", MMA + u.way));
+      if (u.site) row(link("훈련단 누리집", u.site), "에서 반입할 수 있는 물품 확인");
+      else row("반입할 수 있는 물품은 입영통지서나 부대에 확인");
+      row("도착할 시각은 입영통지서에서 확인");
+      var out = dischargeDate(settings.date, u.months);
+      dischargeLi.textContent = "전역 예정일 " + longDate(out) + ", 바로 복학하면 " + nextSemester(out) +
+        " (복무 " + u.months + "개월, 3월 1일·9월 1일 개강으로 계산)";
+    } else {
+      row("맨 위 ‘입영일·부대 바꾸기’에서 부대를 고르면 주소와 가는 길이 나와요");
+      dischargeLi.textContent = "입영 부대를 고르면 전역 예정일과 복학 학기를 계산해요";
+    }
+  }
+
   /* ---------- 체크리스트 ---------- */
   var areasEl = document.getElementById("areas");
   var allItems = [];
   var areaEls = {};
-  INFO.forEach(function (sec) {
-    var its = CHECK.filter(function (c) { return c.area === sec.id; })
-      .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
-    if (!its.length) return;
-    var box = el("div", "card area");
-    var head = el("div", "area-head");
-    head.appendChild(el("h3", "area-title", sec.title));
-    head.appendChild(el("span", "area-count"));
-    box.appendChild(head);
-    var abar = el("div", "area-bar"); abar.appendChild(el("span")); box.appendChild(abar);
-    var ul = el("ul", "items");
-    its.forEach(function (it) {
-      var li = el("li", "item");
-      var lab = el("label");
-      var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + it.id; lab.htmlFor = cb.id;
-      cb.checked = !!state[it.id];
-      var body = el("span", "item-body");
-      body.appendChild(el("span", "item-title", it.title));
-      if (it.note) body.appendChild(el("span", "item-note", it.note));
-      var due = el("span", "due");
-      lab.appendChild(cb); lab.appendChild(body); lab.appendChild(due);
-      li.appendChild(lab); ul.appendChild(li);
-      cb.addEventListener("change", function () {
-        if (cb.checked) state[it.id] = true; else delete state[it.id];
-        saveJSON(STORE_KEY, state);
-        update();
-      });
-      allItems.push({ item: it, li: li, cb: cb, due: due });
+  var openEdit = null; // 수정 칸을 열어 둔 항목 id
+
+  function setChecked(id, on) {
+    if (on) state[id] = true; else delete state[id];
+    saveJSON(STORE_KEY, state);
+    allItems.forEach(function (x) { if (x.item.id === id) x.cb.checked = on; });
+    update();
+  }
+  function itemLabel(it, prefix, onChange) {
+    var lab = el("label");
+    var cb = el("input"); cb.type = "checkbox"; cb.id = prefix + it.id; lab.htmlFor = cb.id;
+    cb.checked = !!state[it.id];
+    var body = el("span", "item-body");
+    body.appendChild(el("span", "item-title", it.title));
+    if (it.note) body.appendChild(el("span", "item-note", it.note));
+    var due = el("span", "due");
+    lab.appendChild(cb); lab.appendChild(body); lab.appendChild(due);
+    cb.addEventListener("change", function () { onChange(cb.checked); });
+    return { lab: lab, cb: cb, due: due };
+  }
+  function paintDue(due, it, isDone) {
+    var n = daysUntil(it.due);
+    due.className = "due" + (isDone ? "" : n < 0 ? " over" : n <= 14 ? " soon" : "");
+    due.textContent = fmtDate(it.due);
+    if (!isDone) due.appendChild(el("small", null, relLabel(n)));
+  }
+  function editPanel(it) {
+    var box = el("div", "item-edit");
+    var row = el("div", "form-row");
+    var lab = el("label", null, "마감일");
+    var inp = el("input", "field"); inp.type = "date"; inp.id = "due-" + it.id; inp.value = it.due;
+    lab.appendChild(inp); row.appendChild(lab);
+    var ok = el("button", "btn main", "날짜 저장"); ok.type = "button";
+    ok.addEventListener("click", function () {
+      if (!validDate(inp.value)) { inp.focus(); return; }
+      var off = between(inp.value, settings.date);
+      if (it.mine) custom.forEach(function (c) { if (c.id === it.id) c.off = off; });
+      else (edits[it.id] = edits[it.id] || {}).off = off;
+      closeEdit(it.id);
     });
-    box.appendChild(ul);
-    box.appendChild(el("p", "empty", "이 영역은 모두 끝냈어요 ✓"));
-    areasEl.appendChild(box);
-    areaEls[sec.id] = box;
-  });
+    row.appendChild(ok);
+    var no = el("button", "btn", it.mine ? "삭제" : "해당 없음"); no.type = "button";
+    no.addEventListener("click", function () {
+      var before = snapshot();
+      if (it.mine) { custom = custom.filter(function (c) { return c.id !== it.id; }); delete state[it.id]; }
+      else (edits[it.id] = edits[it.id] || {}).skip = true;
+      closeEdit(null);
+      toast("‘" + it.title + "’ 항목을 뺐어요", before);
+    });
+    row.appendChild(no);
+    box.appendChild(row);
+    return box;
+  }
+  function closeEdit(focusId) {
+    openEdit = null; saveAll(); renderAreas(); update();
+    var b = focusId && document.getElementById("edit-" + focusId);
+    if (b) b.focus();
+  }
+
+  function renderAreas() {
+    areasEl.textContent = ""; allItems = []; areaEls = {};
+    var all = tasks(true);
+    INFO.forEach(function (sec) {
+      var mine = all.filter(function (c) { return c.area === sec.id; });
+      var its = mine.filter(function (c) { return !c.skip; });
+      if (!mine.length) return;
+      var box = el("div", "card area");
+      var head = el("div", "area-head");
+      head.appendChild(el("h3", "area-title", sec.title));
+      head.appendChild(el("span", "area-count"));
+      box.appendChild(head);
+      var abar = el("div", "area-bar"); abar.appendChild(el("span")); box.appendChild(abar);
+      var ul = el("ul", "items");
+      its.forEach(function (it) {
+        var li = el("li", "item");
+        var p = itemLabel(it, "cb-", function (on) { setChecked(it.id, on); });
+        var row = el("div", "item-row");
+        row.appendChild(p.lab);
+        var eb = el("button", "edit-btn", openEdit === it.id ? "닫기" : "수정"); eb.type = "button"; eb.id = "edit-" + it.id;
+        eb.setAttribute("aria-label", it.title + (openEdit === it.id ? " 수정 닫기" : " 수정"));
+        eb.setAttribute("aria-expanded", String(openEdit === it.id));
+        eb.addEventListener("click", function () {
+          openEdit = openEdit === it.id ? null : it.id;
+          renderAreas(); update();
+          document.getElementById("edit-" + it.id).focus();
+        });
+        row.appendChild(eb);
+        li.appendChild(row);
+        if (openEdit === it.id) li.appendChild(editPanel(it));
+        ul.appendChild(li);
+        allItems.push({ item: it, li: li, cb: p.cb, due: p.due });
+      });
+      box.appendChild(ul);
+      box.appendChild(el("p", "empty", "이 영역은 모두 끝냈어요 ✓"));
+      var skipped = mine.length - its.length;
+      if (skipped) {
+        var sk = el("p", "skipped", "해당 없음 " + skipped + "개");
+        var back = el("button", null, "다시 보이기"); back.type = "button";
+        back.addEventListener("click", function () {
+          mine.forEach(function (c) {
+            if (!c.skip) return;
+            delete edits[c.id].skip;
+            if (edits[c.id].off == null) delete edits[c.id];
+          });
+          closeEdit(null);
+        });
+        sk.appendChild(back); box.appendChild(sk);
+      }
+      areasEl.appendChild(box);
+      areaEls[sec.id] = box;
+    });
+  }
+
+  /* ---------- 지금 할 일 ---------- */
+  function renderNow() {
+    var ul = document.getElementById("nowList");
+    ul.textContent = "";
+    var left = allItems.map(function (x) { return x.item; }).filter(function (t) { return !state[t.id]; })
+      .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
+    var late = left.filter(function (t) { return daysUntil(t.due) < 0; }).length;
+    left.slice(0, 5).forEach(function (it) {
+      var li = el("li", "item");
+      var p = itemLabel(it, "now-", function () {
+        var before = snapshot();
+        setChecked(it.id, true);
+        toast("‘" + it.title + "’ 완료", before);
+        document.getElementById("h-now").focus({ preventScroll: true });
+      });
+      paintDue(p.due, it, false);
+      li.appendChild(p.lab); ul.appendChild(li);
+    });
+    if (!left.length) ul.appendChild(el("li", "empty-now", "남은 할 일이 없어요."));
+    document.getElementById("nowDesc").textContent = late ? "마감이 지난 일이 " + late + "개 있어요. 이것부터 하면 돼요."
+      : left.length ? "마감이 가까운 순서예요." : "";
+  }
 
   /* ---------- 일정 ---------- */
   function renderTimeline() {
     var groups = {};
-    CHECK.forEach(function (c) { (groups[c.due] = groups[c.due] || []).push(c); });
+    allItems.forEach(function (x) { var c = x.item; (groups[c.due] = groups[c.due] || []).push(c); });
     var events = Object.keys(groups).sort().map(function (d) {
       return { date: d, items: groups[d] };
     });
-    EXTRA_EVENTS.forEach(function (e) {
-      if (e.date && groups[e.date]) return;
+    [{ date: settings.date, text: "입영", key: true }].concat(EXTRA_EVENTS).forEach(function (e) {
       events.push({ date: e.date, label: e.label, text: e.text, key: e.key });
     });
     events.sort(function (a, b) {
@@ -660,7 +1019,8 @@
 
   /* ---------- 갱신 ---------- */
   function updateDday() {
-    var n = daysUntil(ENLIST);
+    var n = daysUntil(settings.date);
+    document.getElementById("enlistTitle").textContent = (isNew ? "예시 입영일 " : "입영일 ") + longDate(settings.date);
     var dEl = document.getElementById("dday");
     var sub = document.getElementById("ddaySub");
     var nav = document.getElementById("navDday");
@@ -686,13 +1046,8 @@
       var isDone = x.cb.checked;
       if (isDone) done++;
       x.li.classList.toggle("done", isDone);
-      var n = daysUntil(x.item.due);
-      x.due.className = "due" + (isDone ? "" : n < 0 ? " over" : n <= 14 ? " soon" : "");
-      x.due.textContent = fmtDate(x.item.due);
-      if (!isDone) {
-        x.due.appendChild(el("small", null, relLabel(n)));
-        if (!next || x.item.due < next.item.due) next = x;
-      }
+      paintDue(x.due, x.item, isDone);
+      if (!isDone && (!next || x.item.due < next.item.due)) next = x;
     });
     Object.keys(areaEls).forEach(function (id) {
       var its = allItems.filter(function (x) { return x.item.area === id; });
@@ -701,7 +1056,7 @@
       var c = box.querySelector(".area-count");
       c.textContent = d + " / " + its.length;
       c.classList.toggle("all-done", d === its.length);
-      box.querySelector(".area-bar > span").style.width = (d / its.length * 100) + "%";
+      box.querySelector(".area-bar > span").style.width = (its.length ? d / its.length * 100 : 0) + "%";
       box.classList.toggle("complete", d === its.length);
     });
     var pct = total ? Math.round(done / total * 100) : 0;
@@ -722,6 +1077,7 @@
       nu.textContent = "모든 준비를 끝냈어요. 수고했어요!";
     }
     renderTimeline();
+    renderNow();
   }
 
   /* ---------- 메뉴: 지금 보는 섹션 표시 ---------- */
@@ -753,28 +1109,164 @@
     try { localStorage.setItem(HIDE_KEY, hide.checked ? "1" : "0"); } catch (e) {}
   });
 
-  document.getElementById("reset").addEventListener("click", function () {
-    if (!confirm("체크한 항목과 적어 둔 메모를 모두 지울까요? 되돌릴 수 없어요.")) return;
-    state = {}; memos = {};
-    saveJSON(STORE_KEY, state); saveJSON(MEMO_KEY, memos);
-    allItems.forEach(function (x) { x.cb.checked = false; });
-    memoEls.forEach(function (x) { x.ta.value = ""; });
-    update(); updateBadges();
+  /* ---------- 되돌리기 ---------- */
+  function snapshot() { return JSON.stringify({ state: state, memos: memos, edits: edits, custom: custom, settings: settings, isNew: isNew }); }
+  function putBack(json) {
+    var o = JSON.parse(json);
+    state = o.state; memos = o.memos; edits = o.edits; custom = o.custom; settings = o.settings; isNew = o.isNew;
+    saveAll();
+    redraw();
+  }
+  var toastTimer, toastBack = null;
+  function toast(text, before) {
+    $("toastText").textContent = text;
+    toastBack = before || null;
+    $("toastUndo").hidden = !before;
+    $("toast").hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { $("toast").hidden = true; }, before ? 10000 : 5000);
+  }
+  $("toastUndo").addEventListener("click", function () {
+    $("toast").hidden = true;
+    if (toastBack) putBack(toastBack);
   });
 
-  window.addEventListener("storage", function (e) {
-    if (e.key === STORE_KEY) {
-      state = loadJSON(STORE_KEY);
-      allItems.forEach(function (x) { x.cb.checked = !!state[x.item.id]; });
-      update();
-    } else if (e.key === MEMO_KEY) {
-      memos = loadJSON(MEMO_KEY);
-      memoEls.forEach(function (x) { x.ta.value = memos[x.card.id] || ""; });
-      updateBadges();
+  /* ---------- 입영일·부대 ---------- */
+  function option(v, t) { var o = el("option", null, t); o.value = v; return o; }
+  $("setUnit").appendChild(option("", "아직 몰라요"));
+  UNITS.forEach(function (u) { $("setUnit").appendChild(option(u.id, u.name)); });
+  function showSetup(on) {
+    $("setup").hidden = !on;
+    $("openSetup").setAttribute("aria-expanded", String(on));
+    $("setupErr").hidden = true;
+    if (!on) return;
+    $("setDate").value = isNew ? "" : settings.date;
+    $("setUnit").value = settings.unit;
+    $("setupTitle").textContent = isNew ? "입영일이 언제예요?" : "입영일과 부대";
+    $("setupDesc").textContent = isNew ? "날짜를 넣으면 할 일마다 마감일이 정해져요. 지금 보이는 날짜는 예시예요."
+      : "입영일을 바꾸면 모든 마감일이 같은 간격으로 따라 움직여요.";
+  }
+  $("openSetup").addEventListener("click", function () { showSetup($("setup").hidden); });
+  $("setup").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = $("setDate").value;
+    if (!validDate(d) || daysUntil(d) < 0) {
+      $("setupErr").textContent = "오늘이나 오늘 이후의 입영일을 넣어 주세요.";
+      $("setupErr").hidden = false; $("setDate").focus();
+      return;
     }
+    var before = snapshot(), first = isNew;
+    settings = { date: d, unit: $("setUnit").value };
+    isNew = false;
+    saveAll(); redraw(); $("openSetup").focus();
+    toast("입영일에 맞춰 일정을 바꿨어요", first ? null : before);
   });
 
+  /* ---------- 할 일 추가 ---------- */
+  INFO.forEach(function (s) { $("addArea").appendChild(option(s.id, s.title)); });
+  $("addForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("addTitle").value.trim(), due = $("addDue").value;
+    if (!title) { $("addTitle").value = ""; $("addTitle").focus(); return; }
+    if (!validDate(due)) { $("addDue").focus(); return; }
+    var before = snapshot();
+    custom.push({ id: "my-" + Date.now().toString(36), area: $("addArea").value, title: title, off: between(due, settings.date) });
+    $("addTitle").value = "";
+    closeEdit(null);
+    toast("‘" + title + "’ 추가했어요", before);
+  });
+
+  /* ---------- 캘린더 파일 ---------- */
+  function icsText() {
+    function esc(t) { return t.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n"); }
+    // 한 줄은 75바이트를 넘을 수 없어서 18글자씩 나눠요.
+    function fold(l) { var c = Array.from(l), out = []; while (c.length) out.push(c.splice(0, 18).join("")); return out.join("\r\n "); }
+    var stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//enlist-check//KO", "CALSCALE:GREGORIAN"];
+    function ev(id, date, title, note) {
+      lines.push("BEGIN:VEVENT", "UID:" + id + "@enlist-check", "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + date.replace(/-/g, ""), "DTEND;VALUE=DATE:" + shift(date, 1).replace(/-/g, ""), "SUMMARY:" + esc(title));
+      if (note) lines.push("DESCRIPTION:" + esc(note));
+      lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(title), "TRIGGER:-PT15H", "END:VALARM", "END:VEVENT");
+    }
+    tasks().forEach(function (t) { if (!state[t.id]) ev(t.id, t.due, "[입대 준비] " + t.title, t.note); });
+    ev("enlist-day", settings.date, "입영일");
+    lines.push("END:VCALENDAR");
+    return lines.map(fold).join("\r\n") + "\r\n";
+  }
+  $("icsBtn").addEventListener("click", function () {
+    if (window.self !== window.top) { toast("미리보기에서는 파일을 받을 수 없어요. 실제 사이트에서 돼요."); return; }
+    var url = URL.createObjectURL(new Blob([icsText()], { type: "text/calendar;charset=utf-8" }));
+    var a = el("a"); a.href = url; a.download = "enlist-check.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    toast("캘린더 파일을 만들었어요. 파일을 열어 캘린더에 추가하세요.");
+  });
+
+  /* ---------- 다른 기기로 옮기기 ---------- */
+  function showRestore(on, text) {
+    $("restoreBox").hidden = !on;
+    $("restoreBtn").setAttribute("aria-expanded", String(on));
+    $("restoreErr").hidden = true;
+    $("restoreLabel").textContent = text ? "아래 내용을 모두 복사하세요" : "다른 기기에서 복사한 내용";
+    $("restoreText").value = text || "";
+    $("restoreDo").hidden = !!text;
+    if (on) { $("restoreText").focus(); if (text) $("restoreText").select(); }
+  }
+  $("backupBtn").addEventListener("click", function () {
+    var text = JSON.stringify({ app: "enlist-check", v: 1, settings: settings, state: state, memos: memos, edits: edits, custom: custom });
+    var fail = function () { showRestore(true, text); };
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { fail(); return; }
+    navigator.clipboard.writeText(text).then(function () { toast("복사했어요. 다른 기기에서 ‘옮겨 온 내용 붙여넣기’를 누르세요."); }, fail);
+  });
+  $("restoreBtn").addEventListener("click", function () { showRestore($("restoreBox").hidden || $("restoreDo").hidden); });
+  $("restoreDo").addEventListener("click", function () {
+    var o = null;
+    try { o = JSON.parse($("restoreText").value.trim()); } catch (e) {}
+    var set = isObj(o) && o.app === "enlist-check" ? cleanSettings(o.settings) : null;
+    if (!set) {
+      $("restoreErr").textContent = "이 앱에서 복사한 내용이 아니에요. 처음부터 끝까지 복사했는지 확인해 주세요.";
+      $("restoreErr").hidden = false;
+      return;
+    }
+    var before = snapshot();
+    settings = set; isNew = false;
+    state = cleanMap(o.state, "boolean"); memos = cleanMap(o.memos, "string");
+    edits = cleanEdits(o.edits); custom = cleanCustom(o.custom);
+    saveAll(); redraw(); showRestore(false);
+    toast("옮겨 온 내용으로 바꿨어요", before);
+  });
+
+  /* ---------- 모두 지우기 ---------- */
+  var resetTimer, RESET_TEXT = $("reset").textContent;
+  $("reset").addEventListener("click", function () {
+    var b = $("reset");
+    clearTimeout(resetTimer);
+    if (!b.dataset.sure) {
+      b.dataset.sure = "1"; b.textContent = "한 번 더 누르면 모두 지워요";
+      resetTimer = setTimeout(function () { delete b.dataset.sure; b.textContent = RESET_TEXT; }, 5000);
+      return;
+    }
+    delete b.dataset.sure; b.textContent = RESET_TEXT;
+    var before = snapshot();
+    state = {}; memos = {}; edits = {}; custom = [];
+    saveAll(); redraw();
+    toast("모두 지웠어요. 입영일은 그대로예요.", before);
+  });
+
+  // 다른 탭에서 바꾼 내용 반영
+  window.addEventListener("storage", function (e) {
+    if ([STORE_KEY, MEMO_KEY, SET_KEY, EDIT_KEY, CUSTOM_KEY].indexOf(e.key) < 0) return;
+    loadAll(); redraw();
+  });
+
+  function redraw() {
+    openEdit = null;
+    memoEls.forEach(function (x) { if (x.ta !== document.activeElement) x.ta.value = memos[x.card.id] || ""; });
+    renderUnit(); renderAreas(); tick(); updateBadges(); showSetup(isNew);
+  }
   function tick() { updateDday(); update(); }
+  renderUnit(); renderAreas(); showSetup(isNew);
   tick();
   updateBadges();
   var lastDay = today().getTime();
