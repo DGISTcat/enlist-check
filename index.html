@@ -734,7 +734,9 @@
         var on = links.filter(function (a) { return a.classList.contains("on"); })[0];
         if (on && on.scrollIntoView) {
           var menu = document.getElementById("menu");
-          menu.scrollLeft = on.offsetLeft - menu.clientWidth / 2 + on.clientWidth / 2;
+          // offsetLeft는 메뉴가 아니라 nav 기준이라, 화면에서의 실제 위치 차이로 계산해요.
+          var mr = menu.getBoundingClientRect(), or = on.getBoundingClientRect();
+          menu.scrollLeft += or.left + or.width / 2 - (mr.left + mr.width / 2);
         }
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
